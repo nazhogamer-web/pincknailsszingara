@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Pinck Nails" />
+  <meta name="theme-color" content="#FAF6F3" />
+  <title>Pinck Nails | Agenda & Finanzas</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%23E8B4B8'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='210' fill='%23FFFFFF'>PN</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Header Superior -->
+  <header class="app-header">
+    <div>
+      <div class="brand-subtitle">Estudio & Manicura</div>
+      <h1 class="brand-title">Pinck Nails</h1>
+    </div>
+    <button class="btn-primary-pill" onclick="openAppointmentModal()">+ AGREGAR CITA</button>
+  </header>
+
+  <!-- 1. SECCIÓN INICIO -->
+  <section id="view-inicio" class="view-section active">
+    <div id="today-date-label" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; font-weight: 600;"></div>
+    
+    <div class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Mi Ganancia Hoy (65%)</div>
+        <div class="kpi-value" id="home-my-earn">$0</div>
+        <div class="kpi-sub" id="home-boss-comm">Jefa (35%): $0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Vendido Hoy (Realizado)</div>
+        <div class="kpi-value" id="home-total-sales">$0</div>
+        <div class="kpi-sub" id="home-appt-count">0 citas hoy</div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>Próximas Citas de Hoy</span>
+      <button class="btn-sm" style="flex:0; padding:6px 12px;" onclick="switchTab('agenda')">Ver Agenda</button>
+    </div>
+    <div id="home-today-list"></div>
+  </section>
+
+  <!-- 2. SECCIÓN AGENDA -->
+  <section id="view-agenda" class="view-section">
+    <div class="card">
+      <div class="calendar-header">
+        <button class="calendar-nav-btn" onclick="changeMonth(-1)">‹</button>
+        <strong id="calendar-month-label" style="font-size: 16px; text-transform: capitalize;"></strong>
+        <button class="calendar-nav-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="calendar-weekdays">
+        <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+      </div>
+      <div class="calendar-days" id="calendar-grid"></div>
+    </div>
+
+    <div class="card" style="padding: 12px 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size: 13px; font-weight: 600;">Ir a fecha exacta (iOS):</span>
+        <input type="date" id="ios-date-picker" class="form-control" style="width: auto; padding: 6px 10px; font-size: 14px;" onchange="onNativeDateChange(this.value)" />
+      </div>
+      <div style="margin-top: 10px;">
+        <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Horas disponibles este día (toca para agendar):</span>
+        <div class="slots-container" id="available-slots-list"></div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span id="agenda-selected-date-title">Citas del día</span>
+      <select id="agenda-status-filter" class="form-control" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderAgendaList()">
+        <option value="ALL">Todos los estados</option>
+        <option value="Confirmada">Confirmada</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="Realizada">Realizada</option>
+        <option value="Cancelada">Cancelada</option>
+        <option value="No asistió">No asistió</option>
+      </select>
+    </div>
+    <div id="agenda-appointments-list"></div>
+  </section>
+
+  <!-- 3. SECCIÓN CLIENTAS -->
+  <section id="view-clientas" class="view-section">
+    <div class="form-group">
+      <input type="search" id="client-search-input" class="form-control" placeholder="Buscar clienta por nombre o WhatsApp..." oninput="renderClientsList()" />
+    </div>
+    <button class="btn-block btn-secondary" style="margin-bottom: 14px;" onclick="openClientModal()">+ Registrar Nueva Clienta</button>
+    <div id="clients-list-container"></div>
+  </section>
+
+  <!-- 4. SECCIÓN MIS GANANCIAS -->
+  <section id="view-ganancias" class="view-section">
+    <div class="card" style="padding: 12px 16px;">
+      <label class="form-label">Filtrar Período Financiero</label>
+      <div class="row-2">
+        <select id="finance-period-select" class="form-control" onchange="renderFinanceView()">
+          <option value="today">Hoy</option>
+          <option value="week">Esta Semana</option>
+          <option value="month" selected>Este Mes</option>
+          <option value="all">Histórico Total</option>
+        </select>
+        <input type="month" id="finance-month-picker" class="form-control" onchange="renderFinanceView()" />
+      </div>
+      <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+        * Solo se contabilizan citas en estado <strong>Realizada</strong>.
+      </p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Vendido</div>
+        <div class="kpi-value" id="fin-total-bruto">$0</div>
+        <div class="kpi-sub" id="fin-clients-count">0 clientas atendidas</div>
+      </div>
+      <div class="kpi-card" style="border-color: var(--accent-nude);">
+        <div class="kpi-label">Entregar a Jefa (35%)</div>
+        <div class="kpi-value" style="color: var(--danger);" id="fin-boss-35">$0</div>
+        <div class="kpi-sub">Comisión obligatoria</div>
+      </div>
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Mi Ganancia (65%)</div>
+        <div class="kpi-value" style="color: var(--success);" id="fin-my-65">$0</div>
+        <div class="kpi-sub">Antes de gastos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ganancia Neta Real</div>
+        <div class="kpi-value" id="fin-net-real">$0</div>
+        <div class="kpi-sub" id="fin-expenses-sub">Gastos: $0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>Saldos Pendientes por Cobrar</strong>
+        <span id="fin-pending-balances" style="font-weight:700; color:var(--warning);">$0</span>
+      </div>
+      <p style="font-size: 12px; color: var(--text-muted);">Suma de saldos restantes en citas confirmadas o realizadas con abono parcial.</p>
+    </div>
+
+    <div class="section-title">
+      <span>Gastos Adicionales (Insumos)</span>
+      <button class="btn-sm" style="flex:0; padding:6px 12px;" onclick="openExpenseModal()">+ Gasto</button>
+    </div>
+    <div id="expenses-list-container"></div>
+  </section>
+
+  <!-- 5. SECCIÓN CONFIGURACIÓN -->
+  <section id="view-config" class="view-section">
+    <div class="card">
+      <h3 style="margin-bottom: 12px;">Horarios de Atención</h3>
+      <div class="row-2">
+        <div class="form-group">
+          <label class="form-label">Apertura</label>
+          <input type="time" id="cfg-open-time" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cierre</label>
+          <input type="time" id="cfg-close-time" class="form-control" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label class="form-label">Inicio Descanso</label>
+          <input type="time" id="cfg-break-start" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fin Descanso</label>
+          <input type="time" id="cfg-break-end" class="form-control" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Días de Atención</label>
+        <div id="cfg-workdays" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      </div>
+      <button class="btn-block" onclick="saveScheduleConfig()">Guardar Horarios</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom: 12px;">Bloquear Día Libre / Vacaciones</h3>
+      <div class="row-2">
+        <input type="date" id="cfg-block-date" class="form-control" />
+        <button class="btn-block btn-secondary" style="margin-top:0;" onclick="addBlockedDate()">Bloquear Fecha</button>
+      </div>
+      <div id="cfg-blocked-list" style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>Servicios y Precios (CLP)</h3>
+        <button class="btn-sm" style="flex:0; padding:6px 12px;" onclick="openServiceModal()">+ Servicio</button>
+      </div>
+      <div id="cfg-services-list"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom: 8px;">Copia de Seguridad y Respaldo</h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+        Tus datos se guardan localmente en este iPhone. Exporta una copia regularmente para guardarla en iCloud o WhatsApp.
+      </p>
+      <button class="btn-block btn-secondary" onclick="exportBackup()">Exportar Copia de Seguridad (.JSON)</button>
+      <label class="btn-block" style="display:block; text-align:center; background:var(--text-main); margin-top:10px; cursor:pointer;">
+        Restaurar Copia de Seguridad
+        <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </label>
+    </div>
+  </section>
+
+  <!-- Barra de Navegación Inferior -->
+  <nav class="tab-bar">
+    <button class="tab-item active" data-tab="inicio" onclick="switchTab('inicio')">
+      <span class="tab-icon">✨</span><span>Inicio</span>
+    </button>
+    <button class="tab-item" data-tab="agenda" onclick="switchTab('agenda')">
+      <span class="tab-icon">📅</span><span>Agenda</span>
+    </button>
+    <button class="tab-item" data-tab="clientas" onclick="switchTab('clientas')">
+      <span class="tab-icon">💅</span><span>Clientas</span>
+    </button>
+    <button class="tab-item" data-tab="ganancias" onclick="switchTab('ganancias')">
+      <span class="tab-icon">💰</span><span>Mis Ganancias</span>
+    </button>
+    <button class="tab-item" data-tab="config" onclick="switchTab('config')">
+      <span class="tab-icon">⚙️</span><span>Ajustes</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: AGREGAR / EDITAR CITA -->
+  <div id="modal-appointment" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="appt-modal-title">Nueva Cita</h3>
+        <button class="close-btn" onclick="closeModal('modal-appointment')">✕</button>
+      </div>
+      <form id="appt-form" onsubmit="saveAppointment(event)">
+        <input type="hidden" id="appt-id" />
+        
+        <div class="form-group">
+          <label class="form-label">Seleccionar Clienta Frecuente (Opcional)</label>
+          <select id="appt-client-select" class="form-control" onchange="fillClientFromSelect(this.value)">
+            <option value="">-- Nueva clienta o escribir abajo --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nombre y Apellido *</label>
+          <input type="text" id="appt-name" class="form-control" required placeholder="Ej: Camila Rojas" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">WhatsApp (Ej: 56912345678) *</label>
+          <input type="tel" id="appt-phone" class="form-control" required placeholder="569..." />
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">Fecha *</label>
+            <input type="date" id="appt-date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hora Inicio *</label>
+            <input type="time" id="appt-start" class="form-control" required onchange="recalcEndTime()" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">Servicio *</label>
+            <select id="appt-service" class="form-control" required onchange="onServiceSelectChange()"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hora Término *</label>
+            <input type="time" id="appt-end" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">Precio (CLP) *</label>
+            <input type="number" id="appt-price" class="form-control" required min="0" step="500" oninput="updateApptFinancePreview()" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Abono (CLP)</label>
+            <input type="number" id="appt-deposit" class="form-control" value="0" min="0" step="500" oninput="updateApptFinancePreview()" />
+          </div>
+        </div>
+
+        <div class="calc-preview">
+          <div><span>Saldo Pendiente:</span><strong id="prev-balance">$0</strong></div>
+          <div><span>Comisión Jefa (35%):</span><strong style="color:var(--danger);" id="prev-boss">$0</strong></div>
+          <div><span>Tu Ganancia (65%):</span><strong style="color:var(--success);" id="prev-mine">$0</strong></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Estado de la Cita</label>
+          <select id="appt-status" class="form-control">
+            <option value="Confirmada">Confirmada</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Realizada">Realizada</option>
+            <option value="Cancelada">Cancelada</option>
+            <option value="No asistió">No asistió</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Observaciones / Diseño solicitado</label>
+          <textarea id="appt-notes" class="form-control" rows="2" placeholder="Ej: Esmaltado permanente nude con francesa blanca..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-block">Guardar Cita</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: WHATSAPP EDITOR -->
+  <div id="modal-whatsapp" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Enviar Mensaje por WhatsApp</h3>
+        <button class="close-btn" onclick="closeModal('modal-whatsapp')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Plantilla rápida</label>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button type="button" class="btn-sm" onclick="setWaTemplate('confirm')">Confirmación</button>
+          <button type="button" class="btn-sm" onclick="setWaTemplate('reminder')">Recordatorio</button>
+        </div>
+        <textarea id="wa-message-text" class="form-control" rows="5"></textarea>
+      </div>
+      <button class="btn-block" style="background:#25D366;" onclick="launchWhatsApp()">Abrir WhatsApp y Enviar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: FICHA / EDITAR CLIENTA -->
+  <div id="modal-client" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="client-modal-title">Ficha de Clienta</h3>
+        <button class="close-btn" onclick="closeModal('modal-client')">✕</button>
+      </div>
+      <form id="client-form" onsubmit="saveClient(event)">
+        <input type="hidden" id="client-id" />
+        <div class="form-group">
+          <label class="form-label">Nombre Completo *</label>
+          <input type="text" id="client-name" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">WhatsApp (Ej: 56912345678) *</label>
+          <input type="tel" id="client-phone" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observaciones / Preferencias de uñas</label>
+          <textarea id="client-notes" class="form-control" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn-block">Guardar Clienta</button>
+      </form>
+      <div id="client-history-box" style="margin-top: 18px; display:none;">
+        <h4 style="margin-bottom:8px;">Historial de Visitas</h4>
+        <div id="client-history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SERVICIO -->
+  <div id="modal-service" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Nuevo Servicio</h3>
+        <button class="close-btn" onclick="closeModal('modal-service')">✕</button>
+      </div>
+      <form onsubmit="saveService(event)">
+        <div class="form-group">
+          <label class="form-label">Nombre del Servicio *</label>
+          <input type="text" id="srv-name" class="form-control" required placeholder="Ej: Soft Gel + Diseño" />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">Precio (CLP) *</label>
+            <input type="number" id="srv-price" class="form-control" required min="0" step="500" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Duración (minutos) *</label>
+            <input type="number" id="srv-duration" class="form-control" required value="90" min="15" step="15" />
+          </div>
+        </div>
+        <button type="submit" class="btn-block">Agregar Servicio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GASTO ADICIONAL -->
+  <div id="modal-expense" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Registrar Gasto</h3>
+        <button class="close-btn" onclick="closeModal('modal-expense')">✕</button>
+      </div>
+      <form onsubmit="saveExpense(event)">
+        <div class="form-group">
+          <label class="form-label">Descripción (Insumos, esmaltes, etc.) *</label>
+          <input type="text" id="exp-desc" class="form-control" required />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">Monto (CLP) *</label>
+            <input type="number" id="exp-amount" class="form-control" required min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha *</label>
+            <input type="date" id="exp-date" class="form-control" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-block">Guardar Gasto</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
