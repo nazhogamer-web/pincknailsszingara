@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f1ed">
+  <meta name="description" content="Agenda y gestión profesional de Pinck Nails">
+  <title>Pinck Nails</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">PN</div>
+        <div><div class="brand-name">Pinck Nails</div><div class="brand-sub">BEAUTY STUDIO</div></div>
+      </div>
+      <div class="top-actions"><button class="icon-btn" data-nav="settings" aria-label="Configuración" title="Configuración">⚙</button><button class="icon-btn" id="backupQuick" aria-label="Copia de seguridad" title="Copia de seguridad">↥</button></div>
+    </header>
+
+    <main id="main">
+      <section class="view active" id="view-home">
+        <div class="welcome">
+          <div><p class="eyebrow" id="todayLabel">TU ESPACIO DE TRABAJO</p><h1>Hola, bienvenida <span>♡</span></h1><p class="muted">Este es el resumen de tu estudio.</p></div>
+          <div class="welcome-flower">✿</div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card featured"><span>VENTAS DE HOY</span><strong id="homeSales">$0</strong><small>Servicios realizados</small></article>
+          <article class="stat-card"><span>TU GANANCIA</span><strong id="homeProfit">$0</strong><small>65% de lo realizado</small></article>
+          <article class="stat-card"><span>COMISIÓN JEFA</span><strong id="homeCommission">$0</strong><small>35% de lo realizado</small></article>
+          <article class="stat-card"><span>CITAS DE HOY</span><strong id="homeAppointments">0</strong><small id="homePending">0 pendientes</small></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">ORGANIZACIÓN</p><h2>Próximas citas</h2></div><button class="text-btn" data-nav="agenda">Ver agenda →</button></div>
+        <div id="homeAppointmentsList" class="appointment-list"></div>
+        <button class="primary-btn full" data-action="new-appointment">＋ AGREGAR CITA</button>
+        <div class="quote-card"><span>✧</span><p>Un detalle de belleza, un momento para ti.</p><small>PINCK NAILS</small></div>
+      </section>
+
+      <section class="view" id="view-agenda">
+        <div class="page-heading"><p class="eyebrow">ORGANIZA TU TIEMPO</p><h1>Mi agenda</h1><p class="muted">Tus citas, ordenadas y bajo control.</p></div>
+        <div class="calendar-card">
+          <div class="calendar-top"><button class="month-arrow" id="prevMonth">‹</button><h2 id="monthTitle">Mes 2026</h2><button class="month-arrow" id="nextMonth">›</button></div>
+          <div class="weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+          <div class="calendar-legend"><span><i class="dot rose"></i> Día seleccionado</span><span><i class="dot beige"></i> Tiene citas</span></div>
+        </div>
+        <div class="day-heading"><div><p class="eyebrow">HORARIO SELECCIONADO</p><h2 id="selectedDateTitle">Hoy</h2></div><button class="primary-btn compact" data-action="new-appointment">＋ Nueva</button></div>
+        <div id="dayAppointments" class="appointment-list"></div>
+        <div class="availability-card"><div><strong>Disponibilidad</strong><p id="availabilityText">Configura tu horario de atención</p></div><span class="availability-icon">◷</span></div>
+      </section>
+
+      <section class="view" id="view-clients">
+        <div class="page-heading"><p class="eyebrow">RELACIONES QUE FLORECEN</p><h1>Mis clientas</h1><p class="muted">Tu agenda de clientas frecuentes.</p></div>
+        <label class="search-box"><span>⌕</span><input id="clientSearch" placeholder="Buscar por nombre o WhatsApp…"></label>
+        <button class="secondary-btn full" id="addClientBtn">＋ Registrar clienta</button>
+        <div id="clientsList" class="client-list"></div>
+      </section>
+
+      <section class="view" id="view-earnings">
+        <div class="page-heading"><p class="eyebrow">TUS NÚMEROS, CLAROS</p><h1>Mis ganancias</h1><p class="muted">Control financiero de tus servicios realizados.</p></div>
+        <div class="period-switch"><button class="period-btn active" data-period="day">Día</button><button class="period-btn" data-period="week">Semana</button><button class="period-btn" data-period="month">Mes</button></div>
+        <div class="earnings-total"><span>VENTAS DEL PERÍODO</span><strong id="periodSales">$0</strong><small id="periodLabel">Hoy</small></div>
+        <div class="money-row"><div><span class="money-dot pink"></span><span>Tu ganancia · 65%</span></div><strong id="periodProfit">$0</strong></div>
+        <div class="money-row"><div><span class="money-dot brown"></span><span>Comisión jefa · 35%</span></div><strong id="periodCommission">$0</strong></div>
+        <div class="money-row"><div><span class="money-dot grey"></span><span>Clientas atendidas</span></div><strong id="periodCount">0</strong></div>
+        <div class="panel">
+          <div class="section-heading"><div><p class="eyebrow">RESUMEN</p><h2>Detalle de servicios</h2></div></div>
+          <div id="earningsList" class="simple-list"></div>
+        </div>
+        <div class="panel">
+          <div class="section-heading"><div><p class="eyebrow">PAGOS</p><h2>Abonos y saldos</h2></div></div>
+          <div class="money-row"><span>Abonos registrados</span><strong id="periodDeposits">$0</strong></div>
+          <div class="money-row"><span>Saldo pendiente de citas realizadas</span><strong id="periodBalance">$0</strong></div>
+        </div>
+        <button class="secondary-btn full" id="exportFinance">Exportar resumen financiero (CSV)</button>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="page-heading"><p class="eyebrow">PERSONALIZA TU ESTUDIO</p><h1>Configuración</h1><p class="muted">Ajusta Pinck Nails a tu forma de trabajar.</p></div>
+        <div class="panel settings-panel">
+          <h2>Horarios de atención</h2>
+          <div class="form-grid"><label>Desde<input type="time" id="openTime"></label><label>Hasta<input type="time" id="closeTime"></label></div>
+          <div class="field-label">Días de atención</div>
+          <div class="days-checks" id="workDays">
+            <label><input type="checkbox" value="1"> Lun</label><label><input type="checkbox" value="2"> Mar</label><label><input type="checkbox" value="3"> Mié</label><label><input type="checkbox" value="4"> Jue</label><label><input type="checkbox" value="5"> Vie</label><label><input type="checkbox" value="6"> Sáb</label><label><input type="checkbox" value="0"> Dom</label>
+          </div>
+          <label class="field">Duración predeterminada (minutos)<input type="number" min="15" step="5" id="defaultDuration"></label>
+          <label class="field">Descanso desde<input type="time" id="breakStart"></label>
+          <label class="field">Descanso hasta<input type="time" id="breakEnd"></label>
+          <button class="primary-btn full" id="saveSettings">Guardar horarios</button>
+        </div>
+        <div class="panel">
+          <div class="section-heading"><div><p class="eyebrow">CATÁLOGO</p><h2>Servicios y precios</h2></div><button class="text-btn" id="addService">＋ Agregar</button></div>
+          <div id="servicesList" class="simple-list"></div>
+        </div>
+        <div class="panel">
+          <h2>Bloquear fechas y horarios</h2>
+          <p class="muted small">Agrega vacaciones, días libres o bloques específicos en los que no atenderás.</p>
+          <label class="field">Fecha<input type="date" id="blockDate"></label>
+          <div class="form-grid"><label>Desde<input type="time" id="blockStart"></label><label>Hasta<input type="time" id="blockEnd"></label></div>
+          <label class="field">Motivo<input id="blockReason" placeholder="Ej. Hora de almuerzo / vacaciones"></label>
+          <button class="secondary-btn full" id="addBlock">Bloquear horario</button>
+          <div id="blocksList" class="simple-list"></div>
+        </div>
+        <div class="panel">
+          <h2>Datos y copias de seguridad</h2>
+          <p class="muted small">Tus datos se guardan en este dispositivo. Exporta un respaldo regularmente para evitar perderlos.</p>
+          <div class="settings-actions"><button class="secondary-btn" id="backupBtn">↓ Exportar respaldo</button><button class="secondary-btn" id="restoreBtn">↑ Restaurar respaldo</button><input type="file" id="restoreFile" accept="application/json" hidden></div>
+          <button class="danger-btn full" id="clearData">Eliminar todos los datos</button>
+        </div>
+        <div class="brand-footer">PINCK NAILS <span>♡</span><small>Tu belleza, tu tiempo, tu espacio.</small></div>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <button class="tab active" data-nav="home"><span>⌂</span><small>Inicio</small></button>
+      <button class="tab" data-nav="agenda"><span>▦</span><small>Agenda</small></button>
+      <button class="tab add-tab" data-action="new-appointment"><span>＋</span><small>Agregar</small></button>
+      <button class="tab" data-nav="clients"><span>♡</span><small>Clientas</small></button>
+      <button class="tab" data-nav="earnings"><span>◒</span><small>Ganancias</small></button>
+    </nav>
+  </div>
+
+  <dialog id="appointmentDialog" class="modal">
+    <form id="appointmentForm" method="dialog">
+      <div class="modal-head"><div><p class="eyebrow">PINCK NAILS</p><h2 id="appointmentModalTitle">Nueva cita</h2></div><button type="button" class="close-btn" data-close="appointmentDialog">×</button></div>
+      <input type="hidden" id="appointmentId">
+      <label class="field">Clienta<input id="appointmentClient" list="clientOptions" placeholder="Nombre y apellido" required autocomplete="off"><datalist id="clientOptions"></datalist></label>
+      <label class="field">WhatsApp<input id="appointmentPhone" type="tel" placeholder="+56 9 1234 5678"></label>
+      <div class="form-grid"><label>Fecha<input type="date" id="appointmentDate" required></label><label>Hora de inicio<input type="time" id="appointmentStart" required></label></div>
+      <div class="form-grid"><label>Duración (min)<input type="number" id="appointmentDuration" min="5" step="5" required></label><label>Hora de término<input type="time" id="appointmentEnd" readonly></label></div>
+      <label class="field">Servicio<select id="appointmentService"></select></label>
+      <div class="form-grid"><label>Precio (CLP)<input type="number" id="appointmentPrice" min="0" step="500" required></label><label>Abono (CLP)<input type="number" id="appointmentDeposit" min="0" step="500" value="0"></label></div>
+      <div class="calculation-preview"><div><span>Saldo pendiente</span><strong id="appointmentBalance">$0</strong></div><div><span>Comisión 35%</span><strong id="appointmentCommission">$0</strong></div><div><span>Tu 65%</span><strong id="appointmentProfit">$0</strong></div></div>
+      <label class="field">Estado<select id="appointmentStatus"><option value="Pendiente">Pendiente</option><option value="Confirmada">Confirmada</option><option value="Realizada">Realizada</option><option value="Cancelada">Cancelada</option><option value="No asistió">No asistió</option></select></label>
+      <label class="field">Observaciones<textarea id="appointmentNotes" rows="2" placeholder="Diseño, color, preferencias…"></textarea></label>
+      <div class="modal-actions"><button type="button" class="secondary-btn" id="deleteAppointment" hidden>Eliminar</button><button type="submit" class="primary-btn">Guardar cita</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="clientDialog" class="modal">
+    <form id="clientForm" method="dialog">
+      <div class="modal-head"><div><p class="eyebrow">FICHA DE CLIENTA</p><h2 id="clientModalTitle">Nueva clienta</h2></div><button type="button" class="close-btn" data-close="clientDialog">×</button></div>
+      <input type="hidden" id="clientId">
+      <label class="field">Nombre y apellido<input id="clientName" required></label>
+      <label class="field">WhatsApp<input id="clientPhone" type="tel" placeholder="+56 9…"></label>
+      <label class="field">Observaciones<textarea id="clientNotes" rows="3" placeholder="Preferencias, alergias informadas, diseños…"></textarea></label>
+      <div id="clientHistory" class="client-history"></div>
+      <div class="modal-actions"><button type="button" class="danger-btn" id="deleteClient" hidden>Eliminar</button><button type="submit" class="primary-btn">Guardar clienta</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="serviceDialog" class="modal">
+    <form id="serviceForm" method="dialog">
+      <div class="modal-head"><div><p class="eyebrow">CATÁLOGO</p><h2>Servicio</h2></div><button type="button" class="close-btn" data-close="serviceDialog">×</button></div>
+      <input type="hidden" id="serviceId">
+      <label class="field">Nombre del servicio<input id="serviceName" required></label>
+      <div class="form-grid"><label>Precio CLP<input type="number" id="servicePrice" min="0" step="500" required></label><label>Duración (min)<input type="number" id="serviceDuration" min="5" step="5" required></label></div>
+      <div class="modal-actions"><button type="button" class="danger-btn" id="deleteService" hidden>Eliminar</button><button type="submit" class="primary-btn">Guardar</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

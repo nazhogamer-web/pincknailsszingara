@@ -1,0 +1,29 @@
+{
+  "name": "Pinck Nails",
+  "short_name": "Pinck Nails",
+  "description": "Agenda y gestión profesional de Pinck Nails",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f4",
+  "theme_color": "#f8f1ed",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "lifestyle",
+    "productivity"
+  ]
+}
